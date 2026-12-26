@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 30
     permissions: {}
     steps:
-      - if: ${{ contains(needs.*.result, 'failure') }}
-        run: exit 1
-      - if: ${{ !(contains(needs.*.result, 'failure')) }}
-        run: echo "Release passed"
+      - name: Check Build Result
+        env:
+          RESULT: ${{ needs.build.result }}
+        run: test "$RESULT" = success
