@@ -1,14 +1,25 @@
 package main
 
 import (
+	"cmp"
+	"os"
 	"testing"
 
-	helpers "github.com/hydazz/containers/tests"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/wait"
 )
 
-func Test(t *testing.T) {
-	image := helpers.GetTestImage("kopia:local")
-	t.Logf("testing image: %s", image)
+func TestKopiaVersion(t *testing.T) {
+	image := cmp.Or(os.Getenv("TEST_IMAGE"), "kopia:local")
+	c, err := testcontainers.Run(t.Context(), image,
+		testcontainers.WithEntrypoint("/usr/local/bin/kopia", "--version"),
+		testcontainers.WithWaitStrategy(wait.ForExit()),
+	)
+	testcontainers.CleanupContainer(t, c)
+	require.NoError(t, err)
 
-	helpers.RequireCommandSucceeds(t, image, nil, "/usr/local/bin/kopia", "--version")
+	state, err := c.State(t.Context())
+	require.NoError(t, err)
+	require.Zero(t, state.ExitCode, "kopia --version failed")
 }
