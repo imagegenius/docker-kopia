@@ -1,14 +1,14 @@
 ---
 # yaml-language-server: $schema=https://json.schemastore.org/github-action.json
 name: Bake Vars
-description: Reads app, platforms, and version from docker-bake.hcl
+description: Read the image name, platforms and version from Docker Bake
 
 outputs:
   app:
     description: Container image name
     value: ${{ steps.opts.outputs.app }}
   platforms:
-    description: Platforms array as JSON string
+    description: JSON array of target platforms
     value: ${{ steps.opts.outputs.platforms }}
   version:
     description: Upstream version
@@ -17,7 +17,8 @@ outputs:
 runs:
   using: composite
   steps:
-    - id: opts
+    - name: Read Bake Variables
+      id: opts
       shell: bash
       run: |-
         BAKE=$(docker buildx bake image --print --progress=quiet)
