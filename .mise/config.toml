@@ -17,20 +17,8 @@ regctl = "0.12.1"
 shellcheck = "0.12.0"
 yq = "4.55.1"
 
-[tasks.local-build]
-run = '''
-metadata=$(mktemp)
-trap 'rm -f "$metadata"' EXIT
-docker buildx bake --no-cache --metadata-file "$metadata" --load image-local
-image=$(jq -er '."image-local"."image.name" | sub("^docker.io/library/"; "")' "$metadata")
-TEST_IMAGE="$image" go test -v ./tests/...
-'''
-
-[tasks.remote-build]
-usage = '''
-flag "--release" help="Publish the image"
-'''
-run = 'gh workflow run release.yaml -f release="${usage_release:-false}"'
+[task_config]
+includes = ["git::https://github.com/imagegenius/.github.git//mise/image.toml"]
 
 [hooks]
 postinstall = "lefthook install"
